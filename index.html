@@ -222,6 +222,25 @@ button:active{transform:translate(3px,4px)!important;box-shadow:none}
  .actions p,.copy p{font-size:clamp(1.15rem,2.7svh,1.55rem)}
 }
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important}}
+#last .actions{gap:clamp(12px,2.1svh,22px)}
+#encore{min-height:51px;font-size:clamp(1rem,4.6vw,1.2rem)}
+#bonus{gap:clamp(18px,4.1svh,42px);padding-inline:4.5vw}
+#bonus .display{font-size:clamp(2rem,min(11.45vw,6.8svh),5rem);margin:.35em 0 .11em;letter-spacing:-.04em}
+.print{width:min(85vw,60svh,554px);margin:10px auto 0;background:var(--paper);padding:clamp(8px,2vw,14px) clamp(8px,2vw,14px) 0;position:relative;transform:rotate(-3deg);border:2.5px solid var(--ink);box-shadow:5px 6px var(--ink);animation:printIn .68s .12s cubic-bezier(.16,.88,.29,1.09) both}
+.print:before{content:'';position:absolute;top:-.72rem;height:1.55rem;width:31%;left:34%;z-index:1;transform:rotate(6deg);background:repeating-linear-gradient(105deg,#ff6998ed 0 7px,#ff7aa1ed 7px 9px);clip-path:polygon(0 0,100% 0,98% 20%,100% 40%,98% 60%,100% 80%,98% 100%,0 100%,2% 80%,0 60%,2% 40%,0 20%,2% 8%)}
+.print img{display:block;width:100%;height:auto;border:1.5px solid var(--ink)}
+.print figcaption{font-size:clamp(1.15rem,min(5.6vw,3.3svh),1.9rem);font-style:italic;letter-spacing:-.04em;font-weight:900;padding:.36em 0 .43em;animation:captionIn .35s 1.15s ease-out both}
+.print span{color:#d82d60;display:inline-block;transform:rotate(9deg);margin-left:.13em}
+.words{width:min(91vw,510px);text-wrap:balance;animation:captionIn .45s 1.5s ease-out both}
+.words p{font-size:clamp(1.05rem,min(5.15vw,2.8svh),1.49rem);text-wrap:balance;font-weight:850}
+.words p+p{font-size:clamp(1rem,min(4.5vw,2.55svh),1.28rem);margin:1em auto 0;max-width:23em;font-weight:600;font-style:italic}
+.outro{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 .6rem;animation:captionIn .3s 1.8s ease-out both}
+.outro button{padding-inline:.4rem;font-size:clamp(.967rem,4vw,1.0625rem)}
+@keyframes printIn{from{transform:translate(6vw,22vh) rotate(13deg) scale(.8);opacity:0}to{transform:rotate(-3deg);opacity:1}}
+@keyframes captionIn{from{transform:translateY(.55rem);opacity:0}to{transform:none;opacity:1}}
+@media(max-height:700px){#bonus{gap:17px}#bonus .print{width:min(81vw,52svh)}.words p+p{margin-top:.6em}#last{gap:16px}}
+@media(max-width:355px){.outro{gap:0}.outro button{font-size:.92rem;padding-inline:.3rem}}
+@media(min-aspect-ratio:3/2) and (max-height:550px){#bonus{display:grid;grid-template-columns:48% 48%;justify-content:space-between;align-content:center;gap:12px 0}#bonus .print{width:93%;grid-row:1/4;grid-column:1}#bonus .display{font-size:min(6.4vw,9svh)}#bonus .copy,#bonus .words,#bonus .outro{grid-column:2;width:100%}#bonus .words p{font-size:1rem}#bonus .outro{gap:0}}
 
 </style></head>
 <body>
@@ -240,13 +259,13 @@ button:active{transform:translate(3px,4px)!important;box-shadow:none}
 </main>
 <div class="checkers bottom" aria-hidden="true"></div>
 <canvas id="party" aria-hidden="true"></canvas>
-<script src="record.js"></script>
+<script src="record.js?v=2"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let current='intro', busy=false, action=0, finger=null, anim;
-const theme={intro:'#ffda40',sideA:'#ff73a3',sideB:'#7be6c7',big:'#ffda40',poll:'#ff80a8',last:'#7be6c7'};
+const theme={intro:'#ffda40',sideA:'#ff73a3',sideB:'#7be6c7',big:'#ffda40',poll:'#ff80a8',last:'#7be6c7',bonus:'#ffda40'};
 const pause=n=>new Promise(ok=>setTimeout(ok,reduced.matches?0:n));
 const bytes=base=>Uint8Array.from(atob(base.replace(/_/g,'/').replace(/-/g,'+')),ch=>ch.charCodeAt(0));
 function paper(){
@@ -282,7 +301,7 @@ async function go(next,turn=false){
  window.scrollTo(0,0);
  page.querySelector('h1').focus({preventScroll:true});
  if(next==='sideB')prep();
- if(next==='big'||next==='last')confetti();
+ if(next==='big'||(next==='last'&&old.id!=='bonus'))confetti();
  if(next==='poll'){
    $('home').className=$('proxy').className=''; $('quip').textContent='';
  }
@@ -360,6 +379,8 @@ function init(){
   if(busy)return;busy=true;$('home').classList.remove('nah');$('proxy').classList.add('yay');
   $('quip').textContent='Motion adoptée ! Les quatre voix restent en France.';await pause(1200);busy=false;go('last')
  };
+ if($('encore'))$('encore').onclick=()=>go('bonus');
+ if($('ticket'))$('ticket').onclick=()=>go('last');
  $('replay').onclick=()=>{action=0;go('intro')};
  $('intro').classList.add('enter');fit();
 }
